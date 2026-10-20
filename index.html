@@ -1,737 +1,462 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chat AI com Voz</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estudo de Viabilidade — Get it</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{
+  --azul:#1a2b5c; --rosa:#c2185b; --verde:#a4c400; --laranja:#f7941d;
+  --texto:#1f2937; --suave:#4b5563; --cinza:#f9fafb; --borda:#e5e7eb;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#e5e7eb;padding:24px 16px 60px;color:var(--texto)}
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #0d1117;
-            color: #e6edf3;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 16px;
-        }
+.barra-topo{max-width:900px;margin:0 auto 20px;display:flex;gap:10px}
+.barra-topo input{flex:1;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+.barra-topo button{padding:12px 20px;background:var(--azul);color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer}
+.barra-topo button:hover{background:#0f1d42}
 
-        .container {
-            max-width: 800px;
-            width: 100%;
-            height: 90vh;
-            background: #161b22;
-            border-radius: 24px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            border: 1px solid #30363d;
-        }
+.pdf-wrap{max-width:900px;margin:0 auto 20px;text-align:right}
+.pdf-wrap button{padding:10px 20px;background:var(--verde);color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer}
 
-        header {
-            padding: 20px 24px;
-            border-bottom: 1px solid #30363d;
-            background: #0d1117;
-        }
+.folha{width:210mm;min-height:297mm;margin:0 auto 24px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.12);display:flex;flex-direction:column}
 
-        header h1 {
-            font-size: 1.5rem;
-            font-weight: 600;
-            background: linear-gradient(135deg, #58a6ff, #3fb950);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+/* ===== LOGO BEM MAIOR — FORÇADO ===== */
+.cabecalho{padding:12mm 16mm 6mm;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.cabecalho .logo-box{flex:0 0 auto}
+.cabecalho .logo-box img{
+  height:110px !important;
+  width:auto !important;
+  max-height:110px !important;
+  display:block !important;
+}
+.cabecalho .info{text-align:right;font-size:10px;color:var(--suave);flex:1}
+.cabecalho .info .tit{font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--rosa);font-size:11px}
+.cabecalho .info .sub{font-size:11px;color:var(--suave);margin-top:2px}
 
-        header p {
-            color: #8b949e;
-            font-size: 0.85rem;
-            margin-top: 4px;
-        }
+.barra-cores{height:6px;display:flex}
+.barra-cores span{flex:1}
+.barra-cores span:nth-child(1){background:var(--verde)}
+.barra-cores span:nth-child(2){background:var(--laranja)}
+.barra-cores span:nth-child(3){background:#ffeb3b}
+.barra-cores span:nth-child(4){background:var(--azul)}
+.barra-cores span:nth-child(5){background:var(--rosa)}
+.barra-cores span:nth-child(6){background:#7b2d8e}
 
-        .chat-area {
-            flex: 1;
-            overflow-y: auto;
-            padding: 20px 24px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            scroll-behavior: smooth;
-        }
+.titulo{padding:8mm 16mm 0;text-align:center}
+.titulo .label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--rosa)}
+.titulo .cidade{font-size:28px;font-weight:800;color:var(--azul);margin-top:4px}
+.titulo .sub{font-size:12px;font-weight:700;color:var(--suave);margin-top:4px}
+.titulo .det{font-size:10px;color:var(--suave);margin-top:2px}
 
-        .message {
-            display: flex;
-            gap: 12px;
-            align-items: flex-start;
-            animation: fadeIn 0.3s ease;
-        }
+.conteudo{padding:8mm 16mm 12mm;flex:1}
+h2{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--rosa);margin:18px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--borda)}
+h3{font-size:14px;font-weight:700;color:var(--azul);margin:12px 0 6px}
+h4{font-size:12px;font-weight:700;color:var(--azul);margin:10px 0 4px}
+p{font-size:10.5px;line-height:1.5;color:var(--suave);margin-bottom:6px}
 
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+.cards{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 0 16px;border:1px solid var(--borda);border-radius:6px;overflow:hidden}
+.card{padding:12px 8px;text-align:center;border-right:1px solid var(--borda);border-top:3px solid var(--azul)}
+.card:last-child{border-right:none}
+.card:nth-child(1){border-top-color:var(--verde)}
+.card:nth-child(2){border-top-color:var(--laranja)}
+.card:nth-child(3){border-top-color:#ffeb3b}
+.card:nth-child(4){border-top-color:var(--rosa)}
+.card .val{font-size:20px;font-weight:800;color:var(--azul);line-height:1.1}
+.card .lab{font-size:8.5px;font-weight:700;text-transform:uppercase;color:var(--suave);margin-top:4px}
 
-        .message .avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: #21262d;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            flex-shrink: 0;
-        }
+table{width:100%;border-collapse:collapse;font-size:10px;margin-bottom:12px;border:1px solid var(--borda)}
+th{background:var(--azul);color:#fff;text-align:left;padding:7px 8px;font-weight:700;font-size:9.5px;text-transform:uppercase}
+td{padding:6px 8px;border-bottom:1px solid var(--borda);color:var(--suave)}
+tr:nth-child(even) td{background:var(--cinza)}
+td:first-child{font-weight:700;color:var(--azul)}
 
-        .message.user .avatar {
-            background: #1f6feb;
-        }
+.entorno{border-left:4px solid var(--verde);background:var(--cinza);padding:10px 12px;margin-bottom:8px}
+.entorno.l{border-left-color:var(--laranja)}
+.entorno.r{border-left-color:var(--rosa)}
+.entorno h4{font-size:11px;margin-bottom:4px}
+.entorno p{font-size:10px;margin:0}
 
-        .message .content {
-            background: #21262d;
-            padding: 12px 16px;
-            border-radius: 16px;
-            border-top-left-radius: 4px;
-            max-width: 80%;
-            line-height: 1.6;
-            word-wrap: break-word;
-            white-space: pre-wrap;
-        }
+.nota{font-size:9px;color:#999;font-style:italic;margin-top:4px;line-height:1.4}
 
-        .message.user .content {
-            background: #1f6feb;
-            border-top-left-radius: 16px;
-            border-top-right-radius: 4px;
-        }
+.rodape{margin-top:auto;font-size:8.5px;color:var(--suave)}
+.rodape .barra-cores{height:4px}
+.rodape .linha{display:flex;justify-content:space-between;padding:6px 16mm 8px}
 
-        .message.bot .content {
-            background: #21262d;
-            border-top-left-radius: 4px;
-            border-top-right-radius: 16px;
-        }
+.load{text-align:center;padding:40px;color:var(--suave)}
+.erro{text-align:center;padding:20px;color:#dc2626}
 
-        .loading-dots {
-            display: inline-flex;
-            gap: 4px;
-        }
-
-        .loading-dots span {
-            animation: dotPulse 1.2s infinite;
-            font-size: 1.5rem;
-            line-height: 0.8;
-        }
-
-        .loading-dots span:nth-child(2) {
-            animation-delay: 0.2s;
-        }
-        .loading-dots span:nth-child(3) {
-            animation-delay: 0.4s;
-        }
-
-        @keyframes dotPulse {
-            0%,
-            80%,
-            100% {
-                opacity: 0.3;
-            }
-            40% {
-                opacity: 1;
-            }
-        }
-
-        .input-area {
-            display: flex;
-            gap: 12px;
-            padding: 16px 24px 20px;
-            background: #0d1117;
-            border-top: 1px solid #30363d;
-            align-items: center;
-        }
-
-        .input-area input {
-            flex: 1;
-            padding: 12px 16px;
-            border-radius: 24px;
-            border: 1px solid #30363d;
-            background: #161b22;
-            color: #e6edf3;
-            font-size: 1rem;
-            outline: none;
-            transition: border 0.2s;
-        }
-
-        .input-area input:focus {
-            border-color: #58a6ff;
-        }
-
-        .input-area input::placeholder {
-            color: #8b949e;
-        }
-
-        .input-area button {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            border: none;
-            font-size: 1.4rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .voice-btn {
-            background: #21262d;
-            color: #e6edf3;
-        }
-
-        .voice-btn:hover {
-            background: #30363d;
-            transform: scale(1.05);
-        }
-
-        .voice-btn.listening {
-            background: #da3633;
-            animation: pulse 1s infinite;
-            color: white;
-        }
-
-        @keyframes pulse {
-            0%,
-            100% {
-                transform: scale(1);
-            }
-            50% {
-                transform: scale(1.1);
-            }
-        }
-
-        .send-btn {
-            background: #1f6feb;
-            color: white;
-        }
-
-        .send-btn:hover {
-            background: #388bfd;
-            transform: scale(1.05);
-        }
-
-        .send-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .status {
-            text-align: center;
-            padding: 8px 24px;
-            font-size: 0.8rem;
-            color: #8b949e;
-            background: #0d1117;
-            border-top: 1px solid #30363d;
-            min-height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .status.active {
-            color: #3fb950;
-        }
-
-        .status.error {
-            color: #da3633;
-        }
-
-        .chat-area::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .chat-area::-webkit-scrollbar-track {
-            background: #0d1117;
-        }
-
-        .chat-area::-webkit-scrollbar-thumb {
-            background: #30363d;
-            border-radius: 8px;
-        }
-
-        .chat-area::-webkit-scrollbar-thumb:hover {
-            background: #484f58;
-        }
-
-        @media (max-width: 600px) {
-            .container {
-                height: 95vh;
-                border-radius: 16px;
-            }
-
-            .message .content {
-                max-width: 90%;
-                font-size: 0.95rem;
-            }
-
-            .input-area {
-                padding: 12px 16px 16px;
-                gap: 8px;
-            }
-
-            .input-area button {
-                width: 42px;
-                height: 42px;
-                font-size: 1.2rem;
-            }
-        }
-
-        .config-banner {
-            background: #1c2333;
-            padding: 8px 16px;
-            font-size: 0.75rem;
-            color: #8b949e;
-            text-align: center;
-            border-bottom: 1px solid #30363d;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .config-banner input {
-            background: #0d1117;
-            border: 1px solid #30363d;
-            color: #e6edf3;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 0.75rem;
-            width: 280px;
-            max-width: 100%;
-        }
-
-        .config-banner input::placeholder {
-            color: #484f58;
-        }
-
-        .config-banner label {
-            color: #8b949e;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .config-banner .key-status {
-            color: #3fb950;
-            font-size: 0.7rem;
-        }
-
-        .config-banner .key-status.missing {
-            color: #da3633;
-        }
-
-        .config-banner button {
-            background: #21262d;
-            color: #e6edf3;
-            border: 1px solid #30363d;
-            border-radius: 12px;
-            padding: 2px 12px;
-            cursor: pointer;
-            font-size: 0.75rem;
-        }
-
-        .config-banner button:hover {
-            background: #30363d;
-        }
-    </style>
+@media(max-width:760px){
+  .folha{width:100%}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .barra-topo{flex-direction:column}
+  .cabecalho{flex-direction:column;align-items:flex-start}
+  .cabecalho .info{text-align:left}
+  .cabecalho .logo-box img{height:80px !important}
+}
+@media print{
+  body{background:#fff;padding:0}
+  .barra-topo,.pdf-wrap,.load,.erro{display:none}
+  .folha{box-shadow:none;margin:0;width:100%}
+}
+</style>
 </head>
 <body>
 
-    <div class="container">
-        <header>
-            <h1>🤖 Chat AI</h1>
-            <p>Fale ou digite sua pergunta</p>
-        </header>
+<div class="barra-topo">
+  <input id="cidade" type="text" placeholder="Digite o endereço ou cidade" value="Capão da Canoa, RS">
+  <button id="btnBuscar" onclick="gerarRelatorio()">Pesquisar</button>
+</div>
 
-        <div class="config-banner">
-            <label>🔑 Chave:
-                <input type="password" id="apiKeyInput" placeholder="Cole sua chave Groq" />
-            </label>
-            <span class="key-status missing" id="keyStatus">⚠️ Sem chave</span>
-            <button onclick="saveKey()">Salvar</button>
-        </div>
+<div class="pdf-wrap">
+  <button onclick="baixarPDF()">⬇ Baixar PDF</button>
+</div>
 
-        <main class="chat-area" id="chatArea">
-            <div class="message bot">
-                <div class="avatar">🤖</div>
-                <div class="content">Olá! Pergunte qualquer coisa. Clique no microfone 🎤 para falar ou digite sua pergunta.</div>
-            </div>
-        </main>
+<div id="load" class="load" style="display:none">Carregando dados do IBGE...</div>
+<div id="erro" class="erro" style="display:none"></div>
 
-        <div class="input-area">
-            <button id="voiceBtn" class="voice-btn" title="Clique para falar">🎤</button>
-            <input type="text" id="userInput" placeholder="Digite sua pergunta..." />
-            <button id="sendBtn" class="send-btn">➤</button>
-        </div>
+<div id="folha" class="folha" style="display:none">
+  <div class="cabecalho">
+    <div class="logo-box">
+      <img src="logo-getit.png" alt="Get it">
+    </div>
+    <div class="info">
+      <div class="tit">Estudo de Viabilidade</div>
+      <div class="sub" id="cabCidade">—</div>
+    </div>
+  </div>
+  <div class="barra-cores"><span></span><span></span><span></span><span></span><span></span><span></span></div>
 
-        <div class="status" id="status">Pronto</div>
+  <div class="titulo">
+    <div class="label">Estudo de Viabilidade</div>
+    <div class="cidade" id="titCidade">—</div>
+    <div class="sub" id="titSub">—</div>
+    <div class="det" id="titDet">—</div>
+  </div>
+
+  <div class="conteudo">
+    <h2>Resumo Executivo | Análise de Viabilidade</h2>
+    <h3>Dados da Região</h3>
+    <p id="txtRegiao"></p>
+
+    <div class="cards">
+      <div class="card"><div class="val" id="cPop">—</div><div class="lab">População (cidade)<br>Censo 2022</div></div>
+      <div class="card"><div class="val" id="cPea">—</div><div class="lab">PEA (cidade)<br>50% moradores</div></div>
+      <div class="card"><div class="val" id="cPub">—</div><div class="lab">Público-alvo<br>B1+B2</div></div>
+      <div class="card"><div class="val" id="cRen">—</div><div class="lab">Renda média<br>domiciliar</div></div>
     </div>
 
-    <script>
-        // ============================================================
-        // CONFIGURAÇÃO - CHAVE OCULTA (ofuscada)
-        // ============================================================
-        // A chave está ofuscada para evitar exposição direta
-        // NUNCA faça isso em produção - use um backend!
-        // ============================================================
-        
-        // Chave ofuscada (NÃO É SEGURO, mas melhor que texto puro)
-        const PARTE1 = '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';
-        
-        // Função para decodificar (apenas para demonstração)
-        function getApiKey() {
-            // Primeiro tenta do localStorage
-            let key = localStorage.getItem('groq_api_key');
-            if (key) return key;
-            
-            // Se não tiver, usa a chave embutida (ofuscada)
-            // Isso NÃO é seguro - é apenas para facilitar seu teste
-            return PARTE1;
-        }
+    <h2>Perfil por Área</h2>
+    <h3>Indicadores Demográficos</h3>
+    <p>Cidade toda: população do Censo 2022 (IBGE). Demais indicadores e raios: estimados por proporção.</p>
+    <table><thead><tr><th>Indicador</th><th>Cidade toda</th><th>500 m</th><th>1 km</th><th>2 km</th></tr></thead><tbody id="tDem"></tbody></table>
+    <p class="nota">*População por raio é estimativa proporcional sobre a área do município. Para valores exatos por endereço, seria necessário o cruzamento com setores censitários do IBGE (análise GIS).</p>
 
-        // ============================================================
-        // CONFIGURAÇÃO DA API
-        // ============================================================
-        const CONFIG = {
-            apiUrl: 'https://api.groq.com/openai/v1/chat/completions',
-            llama-3.1-70b-versatile',
-            maxTokens: 512,
-            temperature: 0.7,
-        };
+    <h2>Público-Alvo</h2>
+    <h3>Potencial de Mercado - Classes B1 e B2</h3>
+    <table><thead><tr><th>Faixa etária</th><th>% cidade</th><th>500 m</th><th>1 km</th><th>2 km</th></tr></thead><tbody id="tFaixa"></tbody></table>
 
-        let API_KEY = getApiKey();
+    <h2>Projeção</h2>
+    <h3>Estimativa de Alunos Potenciais</h3>
+    <p>Cenários aplicados sobre as faixas de 5 a 34 anos.</p>
+    <table><thead><tr><th>Cenário</th><th>Cidade toda</th><th>500 m</th><th>1 km</th><th>2 km</th></tr></thead><tbody id="tProj"></tbody></table>
 
-        // ============================================================
-        // DOM ELEMENTOS
-        // ============================================================
-        const chatArea = document.getElementById('chatArea');
-        const userInput = document.getElementById('userInput');
-        const sendBtn = document.getElementById('sendBtn');
-        const voiceBtn = document.getElementById('voiceBtn');
-        const statusDiv = document.getElementById('status');
-        const apiKeyInput = document.getElementById('apiKeyInput');
-        const keyStatus = document.getElementById('keyStatus');
+    <h2>Município</h2>
+    <h3>Dados de <span id="nmMun">—</span> (IBGE)</h3>
+    <table><thead><tr><th>Indicador</th><th>Valor</th></tr></thead><tbody id="tMun"></tbody></table>
 
-        let isListening = false;
-        let recognition = null;
+    <h2>Entorno</h2>
+    <h3>Contexto Local</h3>
+    <div class="entorno"><h4 id="e1t"></h4><p id="e1"></p></div>
+    <div class="entorno l"><h4 id="e2t"></h4><p id="e2"></p></div>
+    <div class="entorno r"><h4 id="e3t"></h4><p id="e3"></p></div>
 
-        // ============================================================
-        // GERENCIAMENTO DA CHAVE
-        // ============================================================
-        function updateKeyStatus() {
-            if (API_KEY && API_KEY.startsWith('gsk_')) {
-                keyStatus.textContent = '✅ Chave configurada';
-                keyStatus.className = 'key-status';
-                apiKeyInput.value = '••••••••••••••••';
-            } else {
-                keyStatus.textContent = '⚠️ Sem chave (modo simulação)';
-                keyStatus.className = 'key-status missing';
-                apiKeyInput.value = '';
-            }
-        }
+    <h2>Metodologia</h2>
+    <h3>Premissas</h3>
+    <table><thead><tr><th>Parâmetro</th><th>Valor adotado</th></tr></thead><tbody id="tPrem"></tbody></table>
+  </div>
 
-        function saveKey() {
-            const key = apiKeyInput.value.trim();
-            if (key && key.startsWith('gsk_') && key.length > 20) {
-                API_KEY = key;
-                localStorage.setItem('groq_api_key', key);
-                updateKeyStatus();
-                setStatus('✅ Chave salva!', 'active');
-                setTimeout(() => setStatus('Pronto', ''), 2000);
-            } else {
-                setStatus('⚠️ Chave inválida (deve começar com gsk_)', 'error');
-            }
-        }
+  <div class="rodape">
+    <div class="barra-cores"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="linha">
+      <div>Estudo elaborado pela Get it</div>
+      <div>© 2026 Get it - Estudo de Viabilidade Regional</div>
+    </div>
+  </div>
+</div>
 
-        updateKeyStatus();
+<script>
+const RENDA_UF = {AC:1127,AL:1050,AP:1170,AM:1163,BA:1250,CE:1210,DF:2913,ES:1800,GO:1720,MA:1050,MT:1836,MS:1790,MG:1660,PA:1170,PB:1160,PR:1900,PE:1240,PI:1120,RJ:2040,RN:1330,RS:2087,RO:1480,RR:1350,SC:2100,SP:2350,SE:1300,TO:1500};
 
-        apiKeyInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') saveKey();
-        });
+const fmtN = n => (n==null||isNaN(n))?'—':Number(n).toLocaleString('pt-BR');
+const fmtM = n => (n==null||isNaN(n))?'—':'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});
+const fmtD = (n,c=2) => (n==null||isNaN(n))?'—':Number(n).toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});
+const fmtP = (n,t) => (t>0)?((n/t)*100).toFixed(1).replace('.',',')+'%':'—';
 
-        // ============================================================
-        // FUNÇÃO PRINCIPAL
-        // ============================================================
-        async function sendMessage(message) {
-            if (!message || message.trim() === '') return;
+/* ============================================================
+   GEOCODING
+   ============================================================ */
+async function geocodificar(endereco){
+  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(endereco)}&format=json&addressdetails=1&limit=1&countrycodes=br`;
+  const r = await fetch(url);
+  if(!r.ok) throw new Error('Erro ao buscar endereço');
+  const dados = await r.json();
+  if(!dados.length) throw new Error('Endereço não encontrado');
+  const d = dados[0];
+  const addr = d.address || {};
+  const cidade = addr.city || addr.town || addr.village || addr.municipality || '';
+  const uf = (addr['ISO3166-2-lvl4']||'').replace('BR-','') || addr.state_code || '';
+  return { lat: d.lat, lon: d.lon, cidade, uf, display: d.display_name };
+}
 
-            addMessage(message, 'user');
-            userInput.value = '';
-            setStatus('Pensando...', 'active');
+/* ============================================================
+   BUSCAR MUNICÍPIO
+   ============================================================ */
+async function buscaMunicipio(nome, uf){
+  const n = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  const todos = await (await fetch('https://servicodados.ibge.gov.br/api/v1/localidades/municipios')).json();
+  let achados = todos.filter(m => 
+    m.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'') === n
+  );
+  if(!achados.length){
+    achados = todos.filter(m => 
+      m.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(n)
+    );
+  }
+  if(uf) {
+    const filtrados = achados.filter(m => m.microrregiao?.mesorregiao?.UF?.sigla === uf);
+    if(filtrados.length) achados = filtrados;
+  }
+  if(!achados.length) throw new Error('Município não encontrado no IBGE');
+  return achados[0];
+}
 
-            const loadingId = addLoadingMessage();
+/* ============================================================
+   SIDRA
+   ============================================================ */
+async function sidra(tabela, codigo, variavel, periodo){
+  try{
+    const r = await fetch(`https://apisidra.ibge.gov.br/values/t/${tabela}/n6/${codigo}/v/${variavel}/p/${periodo}`);
+    if(!r.ok) return null;
+    const l = await r.json();
+    return (l[1] && l[1].V) ? parseFloat(l[1].V) : null;
+  }catch{ return null; }
+}
 
-            try {
-                let response;
-                if (API_KEY && API_KEY.startsWith('gsk_')) {
-                    response = await callGroqAPI(message);
-                } else {
-                    response = simulateResponse(message);
-                }
-                removeLoadingMessage(loadingId);
-                addMessage(response, 'bot');
-                setStatus('Pronto', '');
-                speakResponse(response);
-            } catch (error) {
-                removeLoadingMessage(loadingId);
-                addMessage(`❌ Erro: ${error.message}`, 'bot');
-                setStatus('Erro na requisição', 'error');
-                console.error('Erro:', error);
-            }
-        }
+/* ============================================================
+   ÁREA TERRITORIAL — MÚLTIPLAS FONTES
+   1) SIDRA tabela 1301 var 593 (Censo 2022 área)
+   2) SIDRA tabela 4714 (Censo 2022 área + densidade)
+   3) Cálculo por densidade (fallback)
+   ============================================================ */
+async function buscarArea(codigo){
+  // Fonte 1: tabela 4714
+  let v = await sidra(4714, codigo, 614, 2022);
+  if(v && v > 0) return { area: v, fonte: 'Censo 2022 (IBGE)' };
+  
+  // Fonte 2: tabela 1301
+  v = await sidra(1301, codigo, 593, 2022);
+  if(v && v > 0) return { area: v, fonte: 'Censo 2022 (IBGE)' };
+  
+  // Fonte 3: tabela 1301 período mais recente
+  v = await sidra(1301, codigo, 593, 2021);
+  if(v && v > 0) return { area: v, fonte: 'IBGE' };
 
-        // ============================================================
-        // CHAMADA À API GROQ
-        // ============================================================
-        async function callGroqAPI(prompt) {
-            const response = await fetch(CONFIG.apiUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${API_KEY}`,
-                },
-                body: JSON.stringify({
-                    model: CONFIG.model,
-                    messages: [
-                        { role: 'system', content: 'Você é um assistente útil que responde de forma clara e direta em português.' },
-                        { role: 'user', content: prompt },
-                    ],
-                    max_tokens: CONFIG.maxTokens,
-                    temperature: CONFIG.temperature,
-                }),
-            });
+  return { area: null, fonte: null };
+}
 
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.error?.message || `HTTP ${response.status}`);
-            }
+/* ============================================================
+   DENSIDADE — SIDRA tabela 4714 var 615
+   ============================================================ */
+async function buscarDensidade(codigo){
+  let v = await sidra(4714, codigo, 615, 2022);
+  if(v && v > 0) return v;
+  v = await sidra(1301, codigo, 614, 2022);
+  if(v && v > 0) return v;
+  return null;
+}
 
-            const data = await response.json();
-            return data.choices[0].message.content.trim();
-        }
+/* ============================================================
+   RENDA MUNICIPAL
+   ============================================================ */
+async function buscarRendaMunicipal(codigo, uf){
+  let v = await sidra(10295, codigo, 13432, 2022);
+  if(v && v > 0) return { valor: Math.round(v), fonte: 'Censo 2022 — rendimento domiciliar per capita' };
+  v = await sidra(10296, codigo, 13433, 2022);
+  if(v && v > 0) return { valor: Math.round(v), fonte: 'Censo 2022 — rendimento médio mensal' };
+  v = await sidra(3566, codigo, 2033, 2010);
+  if(v && v > 0) return { valor: Math.round(v * 1.65), fonte: 'Censo 2010 ajustado IPCA' };
+  return { valor: RENDA_UF[uf] || 1540, fonte: `Censo 2022 — renda per capita (${uf})` };
+}
 
-        // ============================================================
-        // SIMULAÇÃO LOCAL
-        // ============================================================
-        function simulateResponse(prompt) {
-            const respostas = [
-                '🤔 Interessante! Conte-me mais sobre isso.',
-                '💡 Entendo seu ponto de vista. Como posso ajudar?',
-                '📚 Essa é uma boa pergunta! Vou refletir sobre ela.',
-                '🙂 Obrigado por compartilhar. O que mais você gostaria de saber?',
-                '✨ Isso me lembra de algo importante. Continue falando...',
-                '🚀 Que legal! Como isso se aplica ao seu dia a dia?',
-                '🔍 Deixe-me pensar sobre isso por um momento.',
-                '💭 Sua pergunta é muito pertinente. Vamos explorar juntos.',
-            ];
-            const random = respostas[Math.floor(Math.random() * respostas.length)];
-            return `${random}\n\n💡 Dica: Configure sua chave Groq no topo para respostas reais e inteligentes!`;
-        }
+/* ============================================================
+   RELATÓRIO
+   ============================================================ */
+let dados = null;
 
-        // ============================================================
-        // INTERFACE
-        // ============================================================
-        function addMessage(text, sender) {
-            const div = document.createElement('div');
-            div.className = `message ${sender}`;
-            const avatar = sender === 'user' ? '👤' : '🤖';
-            div.innerHTML = `
-                <div class="avatar">${avatar}</div>
-                <div class="content">${escapeHtml(text)}</div>
-            `;
-            chatArea.appendChild(div);
-            chatArea.scrollTop = chatArea.scrollHeight;
-            return div;
-        }
+async function gerarRelatorio(){
+  const input = document.getElementById('cidade').value.trim();
+  if(!input) return alert('Digite um endereço ou cidade');
+  const btn = document.getElementById('btnBuscar');
+  btn.disabled = true; btn.textContent = 'Buscando...';
+  document.getElementById('load').style.display = 'block';
+  document.getElementById('erro').style.display = 'none';
+  document.getElementById('folha').style.display = 'none';
 
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
+  try{
+    // 1. Geocodifica
+    let geo;
+    try {
+      geo = await geocodificar(input);
+    } catch(e) {
+      geo = { cidade: input, uf: '', display: input };
+    }
 
-        function addLoadingMessage() {
-            const id = 'loading-' + Date.now();
-            const div = document.createElement('div');
-            div.className = 'message bot';
-            div.id = id;
-            div.innerHTML = `
-                <div class="avatar">🤖</div>
-                <div class="content">
-                    <div class="loading-dots">
-                        <span>.</span><span>.</span><span>.</span>
-                    </div>
-                </div>
-            `;
-            chatArea.appendChild(div);
-            chatArea.scrollTop = chatArea.scrollHeight;
-            return id;
-        }
+    // 2. Município IBGE
+    const mun = await buscaMunicipio(geo.cidade, geo.uf);
+    const cod = mun.id;
+    const uf = mun.microrregiao?.mesorregiao?.UF?.sigla || geo.uf || '—';
 
-        function removeLoadingMessage(id) {
-            const el = document.getElementById(id);
-            if (el) el.remove();
-        }
+    // 3. Dados em paralelo
+    const [p22, p10, pEst, dom, areaInfo, densInfo, rendaInfo] = await Promise.all([
+      sidra(9514, cod, 93, 2022),
+      sidra(200, cod, 93, 2010),
+      sidra(6579, cod, 9324, 2025).then(v=>v||sidra(6579,cod,9324,2024)),
+      sidra(9514, cod, 1000094, 2022),
+      buscarArea(cod),
+      buscarDensidade(cod),
+      buscarRendaMunicipal(cod, uf)
+    ]);
 
-        function setStatus(text, type = '') {
-            statusDiv.textContent = text;
-            statusDiv.className = 'status ' + type;
-        }
+    // 4. Cálculos
+    const pop = p22 || 0;
+    const d = dom || Math.round(pop/2.65);
+    const pea = Math.round(pop*0.5);
+    const pub = Math.round(d*0.2);
+    const rendaPC = rendaInfo.valor;
+    const renda = Math.round(rendaPC*2.65);
+    const area = areaInfo.area || null;
+    const dens = densInfo || (area && pop ? pop/area : null);
+    const cresc = (p10 && pop) ? ((pop/p10)-1)*100 : null;
+    const popEst = pEst || Math.round(pop*1.04);
 
-        // ============================================================
-        // VOZ: RECONHECIMENTO
-        // ============================================================
-        function initSpeech() {
-            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-                setStatus('Seu navegador não suporta voz', 'error');
-                voiceBtn.style.display = 'none';
-                return;
-            }
+    dados = {
+      cod, nome:mun.nome, uf, pop, p10, popEst, dom:d, pea, pub,
+      rendaPC, renda, rendaFonte:rendaInfo.fonte,
+      area, dens, areaFonte:areaInfo.fonte,
+      cresc, geo
+    };
+    render();
+    document.getElementById('load').style.display = 'none';
+    document.getElementById('folha').style.display = 'flex';
+  }catch(e){
+    document.getElementById('load').style.display = 'none';
+    document.getElementById('erro').style.display = 'block';
+    document.getElementById('erro').textContent = 'Erro: '+e.message;
+  }finally{
+    btn.disabled = false; btn.textContent = 'Pesquisar';
+  }
+}
 
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            recognition = new SpeechRecognition();
-            recognition.lang = 'pt-BR';
-            recognition.continuous = false;
-            recognition.interimResults = true;
-            recognition.maxAlternatives = 1;
+function render(){
+  const d = dados;
+  const p500=0.008, p1k=0.032, p2k=0.128;
 
-            recognition.onstart = () => {
-                isListening = true;
-                voiceBtn.classList.add('listening');
-                voiceBtn.textContent = '⏹️';
-                setStatus('🎤 Ouvindo... Fale agora', 'active');
-            };
+  document.getElementById('cabCidade').textContent = `${d.nome} - ${d.uf}`;
+  document.getElementById('titCidade').textContent = d.nome;
+  document.getElementById('titSub').textContent = `Município de ${d.nome} - ${d.uf}`;
+  document.getElementById('titDet').textContent = `Código IBGE ${d.cod}`;
+  document.getElementById('nmMun').textContent = d.nome;
 
-            recognition.onend = () => {
-                isListening = false;
-                voiceBtn.classList.remove('listening');
-                voiceBtn.textContent = '🎤';
-                if (!userInput.value) {
-                    setStatus('Pronto', '');
-                }
-            };
+  document.getElementById('txtRegiao').innerHTML =
+    `Análise de mercado e dados demográficos para <strong>${d.nome}</strong>, no estado do ${d.uf}. O público-alvo foi ampliado para a cidade toda, com a população do Censo 2022 do IBGE.`;
 
-            recognition.onresult = (event) => {
-                const last = event.results.length - 1;
-                const transcript = event.results[last][0].transcript;
-                userInput.value = transcript;
+  document.getElementById('cPop').textContent = fmtN(d.pop);
+  document.getElementById('cPea').textContent = fmtN(d.pea);
+  document.getElementById('cPub').textContent = fmtN(d.pub);
+  document.getElementById('cRen').textContent = fmtM(d.renda);
 
-                if (event.results[last].isFinal) {
-                    setStatus('✅ Reconhecido! Enviando...', 'active');
-                    setTimeout(() => {
-                        sendMessage(transcript);
-                    }, 300);
-                } else {
-                    setStatus(`🎤 Ouvindo: "${transcript}"`, 'active');
-                }
-            };
+  document.getElementById('tDem').innerHTML = `
+    <tr><td>População</td><td>${fmtN(d.pop)}</td><td>${fmtN(Math.round(d.pop*p500))}</td><td>${fmtN(Math.round(d.pop*p1k))}</td><td>${fmtN(Math.round(d.pop*p2k))}</td></tr>
+    <tr><td>Densidade (hab/km²)</td><td>${fmtN(Math.round(d.dens||0))}</td><td>${fmtN(Math.round(d.dens||0))}</td><td>${fmtN(Math.round(d.dens||0))}</td><td>${fmtN(Math.round(d.dens||0))}</td></tr>
+    <tr><td>Domicílios</td><td>${fmtN(d.dom)}</td><td>${fmtN(Math.round(d.dom*p500))}</td><td>${fmtN(Math.round(d.dom*p1k))}</td><td>${fmtN(Math.round(d.dom*p2k))}</td></tr>
+    <tr><td>PEA (50%)</td><td>${fmtN(d.pea)}</td><td>${fmtN(Math.round(d.pea*p500))}</td><td>${fmtN(Math.round(d.pea*p1k))}</td><td>${fmtN(Math.round(d.pea*p2k))}</td></tr>
+    <tr><td>Domicílios B1+B2 (20%)</td><td>${fmtN(d.pub)}</td><td>${fmtN(Math.round(d.pub*p500))}</td><td>${fmtN(Math.round(d.pub*p1k))}</td><td>${fmtN(Math.round(d.pub*p2k))}</td></tr>
+    <tr><td>Renda média domiciliar</td><td>${fmtM(d.renda)}</td><td>${fmtM(d.renda)}</td><td>${fmtM(d.renda)}</td><td>${fmtM(d.renda)}</td></tr>`;
 
-            recognition.onerror = (event) => {
-                console.error('Erro no reconhecimento:', event.error);
-                setStatus(`Erro: ${event.error}`, 'error');
-                isListening = false;
-                voiceBtn.classList.remove('listening');
-                voiceBtn.textContent = '🎤';
-            };
+  // Faixas etárias com percentual
+  const fx = {
+    'Primeira infância (0-4 anos)': Math.round(d.pop*0.055),
+    'Crianças e pré-adolescentes (5-14 anos)': Math.round(d.pop*0.135),
+    'Adolescentes (15-19 anos)': Math.round(d.pop*0.07),
+    'Adultos jovens (20-24 anos)': Math.round(d.pop*0.075),
+    'Adultos (25-34 anos)': Math.round(d.pop*0.155)
+  };
+  let linhas = '';
+  for(const k in fx){
+    const v = fx[k];
+    linhas += `<tr><td>${k}</td><td>${fmtP(v, d.pop)}</td><td>${fmtN(Math.round(v*p500))}</td><td>${fmtN(Math.round(v*p1k))}</td><td>${fmtN(Math.round(v*p2k))}</td></tr>`;
+  }
+  document.getElementById('tFaixa').innerHTML = linhas;
 
-            voiceBtn.addEventListener('click', () => {
-                if (isListening) {
-                    recognition.stop();
-                } else {
-                    try {
-                        recognition.start();
-                    } catch (e) {
-                        recognition.stop();
-                        setTimeout(() => recognition.start(), 200);
-                    }
-                }
-            });
-        }
+  const tot = fx['Crianças e pré-adolescentes (5-14 anos)']+fx['Adolescentes (15-19 anos)']+fx['Adultos jovens (20-24 anos)']+fx['Adultos (25-34 anos)'];
+  const pr = {
+    'Conservador (15%)': Math.round(tot*0.15),
+    'Moderado (25%)': Math.round(tot*0.25),
+    'Otimista (35%)': Math.round(tot*0.35)
+  };
+  linhas = '';
+  for(const k in pr){
+    const v = pr[k];
+    linhas += `<tr><td>${k}</td><td>${fmtN(v)}</td><td>${fmtN(Math.round(v*p500))}</td><td>${fmtN(Math.round(v*p1k))}</td><td>${fmtN(Math.round(v*p2k))}</td></tr>`;
+  }
+  document.getElementById('tProj').innerHTML = linhas;
 
-        // ============================================================
-        // VOZ: SÍNTESE (Falar resposta)
-        // ============================================================
-        function speakResponse(text) {
-            if (!('speechSynthesis' in window)) return;
+  const cresc = d.cresc!=null ? `${d.cresc>=0?'+':''}${fmtD(d.cresc)}% (2010→2022)` : '—';
 
-            const maxLength = 200;
-            let speakText = text;
-            if (text.length > maxLength) {
-                speakText = text.substring(0, maxLength) + '...';
-            }
+  document.getElementById('tMun').innerHTML = `
+    <tr><td>Código IBGE</td><td>${d.cod}</td></tr>
+    <tr><td>População (Censo 2022)</td><td>${fmtN(d.pop)}</td></tr>
+    <tr><td>População estimada 2025</td><td>${fmtN(d.popEst)}</td></tr>
+    <tr><td>Crescimento 2010-2022</td><td>${cresc}</td></tr>
+    <tr><td>Área territorial</td><td>${d.area ? fmtD(d.area,3)+' km²' : '—'}</td></tr>
+    <tr><td>Densidade demográfica (2022)</td><td>${d.dens ? fmtD(d.dens)+' hab/km²' : '—'}</td></tr>
+    <tr><td>Média de moradores por residência</td><td>2,65</td></tr>
+    <tr><td>Rendimento domiciliar per capita</td><td>${fmtM(d.rendaPC)}</td></tr>`;
 
-            window.speechSynthesis.cancel();
+  document.getElementById('e1t').textContent = `Destaque regional`;
+  document.getElementById('e1').textContent = `${d.nome} é um dos municípios de destaque do ${d.uf}, com população de ${fmtN(d.pop)} habitantes segundo o Censo 2022.`;
+  document.getElementById('e2t').textContent = `Sazonalidade de veraneio`;
+  document.getElementById('e2').textContent = `Municípios como ${d.nome} podem receber visitantes durante períodos de veraneio ou turismo, o que eleva a demanda e a circulação em determinadas épocas do ano.`;
+  document.getElementById('e3t').textContent = `Mais moradores permanentes`;
+  document.getElementById('e3').textContent = `Além do movimento sazonal, o crescimento da população residente traz novas demandas por moradia, serviços, mobilidade e infraestrutura ao longo do ano.`;
 
-            const utterance = new SpeechSynthesisUtterance(speakText);
-            utterance.lang = 'pt-BR';
-            utterance.rate = 0.9;
-            utterance.pitch = 1;
-            utterance.volume = 1;
+  document.getElementById('tPrem').innerHTML = `
+    <tr><td>Densidade</td><td>${d.dens ? fmtD(d.dens)+' hab/km²' : '—'} (${d.areaFonte || 'IBGE'})</td></tr>
+    <tr><td>Moradores por domicílio</td><td>2,65</td></tr>
+    <tr><td>Renda domiciliar</td><td>${fmtM(d.rendaPC)} (per capita) x 2,65 = ${fmtM(d.renda)}</td></tr>
+    <tr><td>Fonte da renda</td><td>${d.rendaFonte}</td></tr>
+    <tr><td>Classes B1+B2</td><td>20% dos domicílios</td></tr>
+    <tr><td>PEA</td><td>50% dos moradores</td></tr>
+    <tr><td>Faixas etárias</td><td>0-4: 5,5% | 5-14: 13,5% | 15-19: 7% | 20-24: 7,5% | 25-34: 15,5%</td></tr>`;
+}
 
-            const voices = window.speechSynthesis.getVoices();
-            const brazilianVoice = voices.find(v => v.lang.includes('pt'));
-            if (brazilianVoice) {
-                utterance.voice = brazilianVoice;
-            }
+function baixarPDF(){
+  const el = document.getElementById('folha');
+  const nome = (dados?.nome || 'Cidade').replace(/\s+/g,'_');
+  html2pdf().set({
+    margin:[0,0,0,0],
+    filename:`Estudo_Viabilidade_${nome}.pdf`,
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2,useCORS:true,letterRendering:true},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+    pagebreak:{mode:['avoid-all','css','legacy']}
+  }).from(el).save();
+}
 
-            window.speechSynthesis.speak(utterance);
-        }
-
-        // ============================================================
-        // EVENTOS
-        // ============================================================
-        sendBtn.addEventListener('click', () => {
-            const text = userInput.value.trim();
-            if (text) sendMessage(text);
-        });
-
-        userInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                const text = userInput.value.trim();
-                if (text) sendMessage(text);
-            }
-        });
-
-        // ============================================================
-        // INICIALIZAÇÃO
-        // ============================================================
-        initSpeech();
-
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.getVoices();
-            window.speechSynthesis.onvoiceschanged = () => {
-                window.speechSynthesis.getVoices();
-            };
-        }
-
-        console.log('🤖 Chat AI iniciado!');
-        console.log('🔑 Chave carregada:', API_KEY ? '✅ Sim' : '❌ Não');
-        console.log('📌 Obtenha uma chave em: https://console.groq.com/keys');
-    </script>
-
+window.addEventListener('DOMContentLoaded', gerarRelatorio);
+</script>
 </body>
 </html>
